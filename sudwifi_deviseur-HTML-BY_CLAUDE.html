@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sud Wifi — Deviseur</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; color: #1a202c; font-size: 14px; }
+  
+  .header { background: #0f172a; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header-left .brand { font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: #3b82f6; margin-bottom: 2px; }
+  .header-left h1 { font-size: 20px; font-weight: 800; color: #f8fafc; }
+  .header-left p { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .header-right { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge { border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 700; }
+  .badge-blue { background: #1e40af; color: #bfdbfe; }
+  .badge-green { background: #14532d; color: #86efac; }
+
+  .tabs { background: #1e293b; padding: 0 24px; display: flex; gap: 4px; }
+  .tab { padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: #64748b; border-bottom: 2px solid transparent; transition: all .15s; }
+  .tab.active { color: #60a5fa; border-bottom-color: #3b82f6; }
+  .tab:hover:not(.active) { color: #94a3b8; }
+
+  .main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .card.accent { border-color: #bfdbfe; background: #f8fbff; }
+  .card.success { border: 2px solid #86efac; background: #f0fdf4; }
+  .section-title { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; margin-bottom: 12px; }
+  .section-title.blue { color: #3b82f6; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #7c8fa6; margin-bottom: 5px; }
+  .field .hint { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+  input[type=number], input[type=text] {
+    width: 100%; padding: 9px 12px; font-size: 13px; border: 1.5px solid #e2e8f0;
+    border-radius: 7px; background: #f8fafc; color: #1a202c; outline: none; font-family: inherit;
+    transition: border-color .15s;
+  }
+  input:focus { border-color: #3b82f6; background: #fff; }
+
+  .typo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .typo-btn { padding: 10px 6px; border-radius: 8px; border: 1.5px solid #e2e8f0; background: #f8fafc; cursor: pointer; text-align: center; transition: all .15s; }
+  .typo-btn.active { border-color: #3b82f6; background: #eff6ff; }
+  .typo-btn .icon { font-size: 18px; }
+  .typo-btn .name { font-size: 10px; font-weight: 700; color: #334155; margin-top: 3px; }
+  .typo-btn.active .name { color: #1d4ed8; }
+  .typo-descr { font-size: 11px; color: #64748b; }
+
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; user-select: none; }
+  .toggle-track { width: 38px; height: 20px; border-radius: 10px; background: #cbd5e1; position: relative; transition: background .2s; flex-shrink: 0; cursor: pointer; }
+  .toggle-track.on { background: #2563eb; }
+  .toggle-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 8px; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .toggle-track.on .toggle-knob { left: 20px; }
+  .toggle-label { font-size: 13px; color: #334155; }
+
+  .engagement-btns { display: flex; gap: 6px; margin-bottom: 14px; }
+  .eng-btn { flex: 1; padding: 8px 0; border-radius: 7px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; }
+  .eng-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 12px 14px; }
+  .kpi.blue { background: #eff6ff; border-color: #bfdbfe; }
+  .kpi-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; margin-bottom: 3px; }
+  .kpi-value { font-size: 18px; font-weight: 700; color: #1a202c; }
+  .kpi-value.blue { color: #1d4ed8; }
+  .kpi-value.green { color: #15803d; }
+  .kpi-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  tr { border-bottom: 1px solid #f1f5f9; }
+  tr:last-child { border-bottom: none; }
+  td { padding: 6px 4px; font-size: 12px; }
+  td:first-child { color: #475569; flex: 2; }
+  td.cost { color: #94a3b8; text-align: right; font-size: 11px; }
+  td.val { text-align: right; font-weight: 600; color: #1a202c; }
+  td.val.green { color: #15803d; }
+  td.val.red { color: #b91c1c; }
+  tr.bold td { font-weight: 700; }
+  .badge-pct { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 6px; }
+  .badge-g { background: #dcfce7; color: #15803d; }
+  .badge-a { background: #fef9c3; color: #854d0e; }
+  .badge-r { background: #fee2e2; color: #991b1b; }
+
+  .highlight-box { border: 2px solid #22c55e; border-radius: 12px; background: #f0fdf4; padding: 18px 20px; margin-bottom: 14px; text-align: center; }
+  .highlight-num { font-size: 32px; font-weight: 800; color: #15803d; }
+  .highlight-sub { font-size: 12px; color: #4ade80; margin-top: 4px; }
+  .highlight-detail { font-size: 12px; color: #475569; margin-top: 10px; padding-top: 10px; border-top: 1px solid #bbf7d0; }
+
+  .leasing-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px; padding: 12px 14px; margin-top: 10px; }
+  .leasing-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #3b82f6; margin-bottom: 8px; }
+
+  .proj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .proj-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; text-align: center; }
+  .proj-n { font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+  .proj-v { font-size: 14px; font-weight: 700; color: #15803d; }
+  .proj-s { font-size: 10px; color: #94a3b8; }
+
+  #ia-output { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 16px; font-size: 12px; line-height: 1.8; color: #334155; white-space: pre-wrap; max-height: 520px; overflow-y: auto; }
+  .ia-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .ia-tab { padding: 6px 16px; border-radius: 6px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .ia-tab.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+
+  .gen-btn { width: 100%; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 14px; transition: background .15s; font-family: inherit; }
+  .gen-btn:hover { background: #1d4ed8; }
+  .gen-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+  .footer { background: #0f172a; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+  .footer-info { color: #64748b; font-size: 12px; }
+  .footer-nums { display: flex; gap: 24px; }
+  .footer-kpi { text-align: center; }
+  .footer-kpi .fl { font-size: 10px; color: #475569; }
+  .footer-kpi .fv { font-size: 14px; font-weight: 700; }
+  .footer-kpi .fv.blue { color: #60a5fa; }
+  .footer-kpi .fv.green { color: #4ade80; }
+  .footer-kpi .fv.white { color: #e2e8f0; }
+
+  @media (max-width: 900px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .typo-grid { grid-template-columns: repeat(3, 1fr); }
+    .grid3, .grid4, .proj-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="brand">Sud Wifi</div>
+    <h1>Deviseur Wifi</h1>
+    <p>Chiffrage · Marge · Génération IA — Partenaire Platine TP-Link Omada</p>
+  </div>
+  <div class="header-right">
+    <div class="badge badge-blue" id="hdr-mensuel">— €/mois</div>
+    <div class="badge badge-green" id="hdr-marge">— € marge</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('chiffrage')">📊 Chiffrage</button>
+  <button class="tab" onclick="showTab('marge')">💰 Marge</button>
+  <button class="tab" onclick="showTab('ia')">🤖 Génération IA</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══ CHIFFRAGE ═══ -->
+  <div id="tab-chiffrage">
+    <div class="grid2">
+      <!-- Colonne gauche -->
+      <div>
+        <div class="card">
+          <div class="section-title">Projet</div>
+          <div class="field"><label>Nom client</label><input type="text" id="nomClient" placeholder="Ex: Camping Les Pins" oninput="calc()"></div>
+          <div class="field"><label>Nom projet</label><input type="text" id="nomProjet" placeholder="Ex: Déploiement Wifi 2025" oninput="calc()"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Typologie</div>
+          <div class="typo-grid">
+            <div class="typo-btn active" id="typo-camping" onclick="setTypo('camping')"><div class="icon">⛺</div><div class="name">Camping</div></div>
+            <div class="typo-btn" id="typo-hotel" onclick="setTypo('hotel')"><div class="icon">🏨</div><div class="name">Hôtel</div></div>
+            <div class="typo-btn" id="typo-village" onclick="setTypo('village')"><div class="icon">🌴</div><div class="name">Village vac.</div></div>
+            <div class="typo-btn" id="typo-sante" onclick="setTypo('sante')"><div class="icon">🏥</div><div class="name">Santé</div></div>
+            <div class="typo-btn" id="typo-senior" onclick="setTypo('senior')"><div class="icon">🌿</div><div class="name">Senior</div></div>
+          </div>
+          <div class="typo-descr" id="typo-descr">100 % outdoor · portail captif · WiFi gratuit ou payant</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Paramètres site</div>
+          <div class="field"><label>Nombre d'hébergements / chambres</label><input type="number" id="hebergements" value="100" min="1" max="5000" oninput="calc()"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Distance siège (km)</label><input type="number" id="distanceKm" value="50" min="0" max="800" oninput="calc()"></div>
+            <div class="field"><label>Nuitées estimées</label><input type="number" id="nbNuitees" value="0" min="0" max="30" oninput="calc()"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Durée engagement portail captif</div>
+          <div class="engagement-btns">
+            <button class="eng-btn" id="eng-12" onclick="setEngagement(12)">12 mois</button>
+            <button class="eng-btn" id="eng-36" onclick="setEngagement(36)">36 mois</button>
+            <button class="eng-btn active" id="eng-60" onclick="setEngagement(60)">60 mois</button>
+          </div>
+
+          <div class="section-title" style="margin-top:4px">Options</div>
+          <div class="toggle-row" onclick="toggleOpt('portailCaptif')">
+            <div class="toggle-track on" id="tog-portailCaptif"><div class="toggle-knob"></div></div>
+            <span class="toggle-label">Portail captif Adipsys Expert (HM SaaS)</span>
+          </div>
+          <div class="toggle-row" id="row-telephonie" onclick="toggleOpt('telephonie')">
+            <div class="toggle-track" id="tog-telephonie"><div class="toggle-knob"></div></div>
+            <span class="toggle-label">Téléphonie hébergée</span>
+          </div>
+          <div id="row-nbPostes" style="display:none" class="field">
+            <label>Nombre de postes</label>
+            <input type="number" id="nbPostes" value="20" min="1" max="300" oninput="calc()">
+          </div>
+          <div class="toggle-row" id="row-tv" onclick="toggleOpt('tv')">
+            <div class="toggle-track" id="tog-tv"><div class="toggle-knob"></div></div>
+            <span class="toggle-label" id="lbl-tv">TV Canal+ Room Streaming (optionnel)</span>
+          </div>
+          <div class="toggle-row" id="row-premium" onclick="toggleOpt('optionIndoorPremium')">
+            <div class="toggle-track" id="tog-optionIndoorPremium"><div class="toggle-knob"></div></div>
+            <span class="toggle-label">Option hébergements premium indoor (+TV)</span>
+          </div>
+        </div>
+
+        <div class="card" id="card-outdoor">
+          <div class="section-title">Liaisons outdoor</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Ponts radio CPE710 (paires)</label><input type="number" id="nbLiaisonsRadio" value="0" min="0" max="50" oninput="calc()"><div class="hint">Bridge Kit Omada</div></div>
+            <div class="field"><label>Fibre interne (ml)</label><input type="number" id="longueurFibreM" value="0" min="0" max="5000" oninput="calc()"><div class="hint">Si fourreaux existants</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite -->
+      <div>
+        <div class="card accent">
+          <div class="section-title blue">Dimensionnement</div>
+          <div class="grid4" style="margin-bottom:10px">
+            <div class="kpi blue"><div class="kpi-label">AP total</div><div class="kpi-value blue" id="k-totalAP">—</div><div class="kpi-sub" id="k-apDetail">—</div></div>
+            <div class="kpi"><div class="kpi-label">Baies réseau</div><div class="kpi-value" id="k-nbBaies">—</div><div class="kpi-sub" id="k-baiesSub">—</div></div>
+            <div class="kpi"><div class="kpi-label">Équipe</div><div class="kpi-value" id="k-equipe">—</div><div class="kpi-sub" id="k-dureeMois">—</div></div>
+            <div class="kpi"><div class="kpi-label">Déplacements</div><div class="kpi-value" id="k-dep">—</div><div class="kpi-sub" id="k-depSub">—</div></div>
+          </div>
+          <div id="k-ponts" style="font-size:11px;color:#64748b;display:none;margin-bottom:2px"></div>
+          <div id="k-fibre" style="font-size:11px;color:#64748b;display:none"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">CAPEX infrastructure — prix de vente HT</div>
+          <table>
+            <tbody id="tbl-capex"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Récurrents mensuels HT</div>
+          <table>
+            <tbody id="tbl-opex"></tbody>
+          </table>
+          <div class="leasing-box" id="leasing-box">
+            <div class="leasing-title">Option leasing — tout en mensuel · zéro frais d'accès</div>
+            <table><tbody id="tbl-leasing"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MARGE ═══ -->
+  <div id="tab-marge" style="display:none">
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="kpi"><div class="kpi-label">Marge one shot</div><div class="kpi-value green" id="m-oneshot">—</div><div class="kpi-sub" id="m-oneshot-pct">—</div></div>
+      <div class="kpi"><div class="kpi-label">Marge récurrente</div><div class="kpi-value green" id="m-rec">—</div><div class="kpi-sub">blocs opex / mois</div></div>
+      <div class="kpi"><div class="kpi-label">Commission Canal+</div><div class="kpi-value green" id="m-canal">—</div><div class="kpi-sub">15 % CA 36 mois</div></div>
+    </div>
+
+    <div class="highlight-box">
+      <div class="section-title" style="color:#16a34a;text-align:center">Marge brute totale</div>
+      <div class="highlight-num" id="m-total60">—</div>
+      <div class="highlight-sub" id="m-total60-sub">—</div>
+      <div class="highlight-detail" id="m-total60-detail">—</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title">Coûts de revient — one shot</div>
+        <table><tbody id="tbl-cr-oneshot"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="section-title">Marge mensuelle récurrente</div>
+        <table><tbody id="tbl-cr-rec"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Projection multi-sites</div>
+      <div class="proj-grid" id="proj-grid"></div>
+    </div>
+  </div>
+
+  <!-- ═══ IA ═══ -->
+  <div id="tab-ia" style="display:none">
+    <button class="gen-btn" id="gen-btn" onclick="generateIA()">🤖 Générer liste chantier + récapitulatif commercial</button>
+    <div class="ia-tabs" id="ia-tabs" style="display:none">
+      <button class="ia-tab active" id="ia-tab-liste" onclick="showIaTab('liste')">📋 Liste chantier</button>
+      <button class="ia-tab" id="ia-tab-commercial" onclick="showIaTab('commercial')">📄 Récap commercial</button>
+    </div>
+    <div id="ia-output" style="display:none"></div>
+    <div id="ia-placeholder" style="text-align:center;padding:40px;color:#94a3b8">
+      <div style="font-size:32px;margin-bottom:8px">🤖</div>
+      <div>Cliquez sur le bouton pour générer la liste de chantier<br>et le récapitulatif commercial basés sur vos paramètres</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-info" id="footer-info">Client · Typologie · Hébergements</div>
+  <div class="footer-nums">
+    <div class="footer-kpi"><div class="fl">CAPEX vente</div><div class="fv white" id="f-capex">—</div></div>
+    <div class="footer-kpi"><div class="fl">Mensuel total</div><div class="fv blue" id="f-mensuel">—</div></div>
+    <div class="footer-kpi"><div class="fl" id="f-marge-label">Marge 60m</div><div class="fv green" id="f-marge">—</div></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// PARAMÈTRES MÉTIER
+// ═══════════════════════════════════════════════════════
+const P = {
+  COUT_AP_INT: 70, COUT_AP_OUT: 95,
+  SWITCH_BORNE: 18, CABLAGE_BORNE: 10, MO_BORNE: 40, MO_BORNE_OUT: 80, LOG_BORNE: 5,
+  MAT: 200, PLOT_BETON: 100, COFFRET: 80, ETANCHEITE: 30,
+  PONT_RADIO_PAIRE: 400, FIBRE_ML: 3, FIBRE_RACCORD: 150,
+  BAIE_MO_JOUR: 1300, BAIE_JOURS: 1.75,
+  TEL_SETUP_POSTE: 99, TEL_MENSUEL_POSTE: 45, TEL_CR_POSTE: 7,
+  TEL_FIBRE_DEDEE: 290, TEL_FTTH_SECOURS: 36, TEL_DOMAINE: 5,
+  PACK_SETUP: 490, PACK_MENSUEL: 390, PACK_CR_MENSUEL: 20, PACK_CR_SETUP: 1500,
+  CANAL_MENSUEL_CH: 12.75, CANAL_COMMISSION: 0.15,
+  COEFF_MARGE: 2.6, COEFF_LEASING: 0.02014,
+  TARIF_KM: 0.68, TAUX_HORAIRE_TECH: 45, TEMPS_TRAJET_H_100KM: 1.4,
+  NUITEE_2TECH: 150, PRIME_NUIT_TECH: 56.8,
+  MO_TECH1_MOIS: 4000, MO_TECH2_MOIS: 2700,
+  // Adipsys HM SaaS — achat = START × 0.80 (intégrateur -20%), vente = EXPERT public
+  ADIPSYS: {
+    12: [
+      {min:1,max:30,cnx:30,achat:344,vente:950},
+      {min:31,max:50,cnx:50,achat:480,vente:1350},
+      {min:51,max:100,cnx:100,achat:720,vente:2000},
+      {min:101,max:250,cnx:250,achat:1200,vente:3300},
+      {min:251,max:500,cnx:500,achat:2080,vente:5700},
+      {min:501,max:1000,cnx:1000,achat:3520,vente:9600},
+      {min:1001,max:2000,cnx:2000,achat:5400,vente:15000},
+      {min:2001,max:5000,cnx:5000,achat:7736,vente:21500},
+      {min:5001,max:9999,cnx:10000,achat:11160,vente:31000},
+    ],
+    36: [
+      {min:1,max:30,cnx:30,achat:680,vente:1900},
+      {min:31,max:50,cnx:50,achat:960,vente:2700},
+      {min:51,max:100,cnx:100,achat:1440,vente:4000},
+      {min:101,max:250,cnx:250,achat:2400,vente:6600},
+      {min:251,max:500,cnx:500,achat:4160,vente:11400},
+      {min:501,max:1000,cnx:1000,achat:7040,vente:19200},
+      {min:1001,max:2000,cnx:2000,achat:10800,vente:30000},
+      {min:2001,max:5000,cnx:5000,achat:15480,vente:43000},
+      {min:5001,max:9999,cnx:10000,achat:22320,vente:62000},
+    ],
+    60: [
+      {min:1,max:30,cnx:30,achat:960,vente:2900},
+      {min:31,max:50,cnx:50,achat:1320,vente:4300},
+      {min:51,max:100,cnx:100,achat:2000,vente:6550},
+      {min:101,max:250,cnx:250,achat:3280,vente:10500},
+      {min:251,max:500,cnx:500,achat:5680,vente:18000},
+      {min:501,max:1000,cnx:1000,achat:9600,vente:30500},
+      {min:1001,max:2000,cnx:2000,achat:14400,vente:45000},
+      {min:2001,max:5000,cnx:5000,achat:21600,vente:60000},
+      {min:5001,max:9999,cnx:10000,achat:29880,vente:83000},
+    ],
+  },
+};
+
+const TYPOS = {
+  camping: { label:'Camping', icon:'⛺', ratioAP:5, outdoor:1.0, indoor:0.0, telephonie:false, tv:false, tvOpt:false,
+    baies:n=>Math.max(1,Math.ceil(n/100)), nbTechs:ap=>ap>40?2:1, dureeMois:ap=>Math.max(0.5,ap/20/22),
+    pontsAuto:ap=>Math.ceil(ap/10), descr:'100 % outdoor · portail captif · WiFi gratuit ou payant' },
+  hotel: { label:'Hôtel', icon:'🏨', ratioAP:3, outdoor:0.1, indoor:0.9, telephonie:true, tv:false, tvOpt:true,
+    baies:n=>Math.max(1,Math.ceil(n/60)), nbTechs:ap=>ap>30?2:1, dureeMois:ap=>Math.max(0.5,ap/15/22),
+    pontsAuto:0, descr:'Béton · téléphonie · TV optionnelle' },
+  village: { label:'Village vacances', icon:'🌴', ratioAP:4, outdoor:0.5, indoor:0.5, telephonie:false, tv:false, tvOpt:true,
+    baies:n=>Math.max(1,Math.ceil(n/80)), nbTechs:ap=>ap>35?2:1, dureeMois:ap=>Math.max(0.5,ap/18/22),
+    pontsAuto:ap=>Math.ceil(ap/15), descr:'Mixte indoor/outdoor · portail captif' },
+  sante: { label:'Santé', icon:'🏥', ratioAP:3, outdoor:0.08, indoor:0.92, telephonie:true, tv:true, tvOpt:false,
+    baies:n=>Math.max(1,Math.ceil(n/50)), nbTechs:()=>2, dureeMois:ap=>Math.max(1,ap/12/22),
+    pontsAuto:0, descr:'Béton · téléphonie obligatoire · TV Canal+ · conformité RGPD' },
+  senior: { label:'Senior / EHPAD', icon:'🌿', ratioAP:3, outdoor:0.08, indoor:0.92, telephonie:true, tv:true, tvOpt:false,
+    baies:n=>Math.max(1,Math.ceil(n/50)), nbTechs:()=>2, dureeMois:ap=>Math.max(1,ap/12/22),
+    pontsAuto:0, descr:'Béton · téléphonie · TV · supervision 7/7' },
+};
+
+// ═══════════════════════════════════════════════════════
+// ÉTAT
+// ═══════════════════════════════════════════════════════
+const S = {
+  typoKey: 'camping', hebergements: 100, distanceKm: 50, nbNuitees: 0,
+  engagementMois: 60, portailCaptif: true, telephonie: false, nbPostes: 20,
+  tv: false, optionIndoorPremium: false, nbLiaisonsRadio: 0, longueurFibreM: 0,
+};
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+const eur = n => new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(Math.round(n*100)/100);
+const pct = n => n.toFixed(1)+' %';
+const r = n => Math.round(n);
+
+function getAdipsys(heb, eng) {
+  const g = P.ADIPSYS[eng] || P.ADIPSYS[60];
+  return g.find(t => heb >= t.min && heb <= t.max) || g[g.length-1];
+}
+
+function pctBadge(n) {
+  const cls = n>60?'badge-g':n>40?'badge-a':'badge-r';
+  return `<span class="badge-pct ${cls}">${pct(n)}</span>`;
+}
+
+function tr(label, val, cost, bold, marge) {
+  const boldCls = bold ? ' class="bold"' : '';
+  const costCell = cost !== undefined ? `<td class="cost">${eur(cost)}</td>` : '<td></td>';
+  const margeBadge = marge !== undefined ? pctBadge(marge) : '';
+  return `<tr${boldCls}><td>${label}</td>${costCell}<td class="val">${val}${margeBadge}</td></tr>`;
+}
+
+function trGreen(label, val, bold) {
+  return `<tr${bold?' class="bold"':''}><td>${label}</td><td></td><td class="val green">${val}</td></tr>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CALCUL PRINCIPAL
+// ═══════════════════════════════════════════════════════
+function calcDevis() {
+  const heb = S.hebergements;
+  const typo = TYPOS[S.typoKey];
+  const eng = S.engagementMois;
+
+  // AP
+  const totalAP = Math.ceil(heb / typo.ratioAP);
+  const apOut = Math.round(totalAP * typo.outdoor);
+  const apInt = totalAP - apOut;
+  const apPremium = S.optionIndoorPremium ? Math.ceil(heb * 0.1) : 0;
+  const totalAPFinal = totalAP + apPremium;
+
+  // Infra outdoor
+  const infraOutCout = apOut * (P.MAT + P.PLOT_BETON + P.COFFRET + P.ETANCHEITE);
+
+  // Liaisons
+  const nbPonts = typeof typo.pontsAuto === 'function'
+    ? (S.nbLiaisonsRadio || typo.pontsAuto(totalAP))
+    : (S.nbLiaisonsRadio || 0);
+  const coutPonts = nbPonts * P.PONT_RADIO_PAIRE;
+  const coutFibre = S.longueurFibreM > 0 ? S.longueurFibreM * P.FIBRE_ML + P.FIBRE_RACCORD : 0;
+
+  // Baies
+  const nbBaies = typo.baies(heb);
+  const coutBaies = nbBaies * P.BAIE_JOURS * P.BAIE_MO_JOUR;
+
+  // CAPEX AP coût
+  const unitInt = P.COUT_AP_INT + P.SWITCH_BORNE + P.CABLAGE_BORNE + P.MO_BORNE + P.LOG_BORNE;
+  const unitOut = P.COUT_AP_OUT + P.SWITCH_BORNE + P.MO_BORNE_OUT + P.LOG_BORNE;
+  const capexAPCout = apInt * unitInt + apOut * unitOut + apPremium * unitInt;
+
+  // Adipsys
+  const adipsys = S.portailCaptif ? getAdipsys(heb, eng) : null;
+  const capexAdipCout = adipsys ? adipsys.achat : 0;
+  const capexAdipVente = adipsys ? adipsys.vente : 0;
+
+  // MO
+  const nbTechs = typo.nbTechs(totalAPFinal);
+  const dureeMois = Math.round(typo.dureeMois(totalAPFinal) * 10) / 10;
+  const moCout = dureeMois * (nbTechs >= 2 ? P.MO_TECH1_MOIS + P.MO_TECH2_MOIS : P.MO_TECH2_MOIS);
+
+  // Déplacements
+  const ar = S.distanceKm * 2;
+  const depKm = ar * P.TARIF_KM;
+  const depTrajet = nbTechs * (ar / 100 * P.TEMPS_TRAJET_H_100KM * P.TAUX_HORAIRE_TECH);
+  const depHeberg = S.nbNuitees * P.NUITEE_2TECH * (nbTechs / 2);
+  const depPrime = S.nbNuitees * nbTechs * P.PRIME_NUIT_TECH;
+  const dep = r(depKm + depTrajet + depHeberg + depPrime);
+
+  // CAPEX total
+  const capexCout = capexAPCout + infraOutCout + coutPonts + coutFibre + capexAdipCout + coutBaies + moCout + dep;
+  const capexVente = r((capexAPCout + infraOutCout + coutPonts + coutFibre + coutBaies) * P.COEFF_MARGE + capexAdipVente + moCout + dep);
+  const margeOneShot = capexVente - capexCout;
+  const tauxOneShot = capexCout > 0 ? margeOneShot / capexVente * 100 : 0;
+
+  // Téléphonie
+  const telSetup = S.telephonie ? S.nbPostes * P.TEL_SETUP_POSTE : 0;
+  const telMensuel = S.telephonie ? S.nbPostes * P.TEL_MENSUEL_POSTE : 0;
+  const telCrMensuel = S.telephonie ? (S.nbPostes * P.TEL_CR_POSTE + P.TEL_FIBRE_DEDEE + P.TEL_FTTH_SECOURS + P.TEL_DOMAINE) : 0;
+
+  // Pack services
+  const packMensuel = P.PACK_MENSUEL;
+  const packCrMensuel = P.PACK_CR_MENSUEL;
+
+  // Canal+
+  const canalMensuel = S.tv ? Math.round(heb * P.CANAL_MENSUEL_CH * 100) / 100 : 0;
+  const canalCommission = S.tv ? canalMensuel * 36 * P.CANAL_COMMISSION : 0;
+
+  // OPEX total
+  const opexTotal = telMensuel + packMensuel + canalMensuel;
+  const opexCrTotal = telCrMensuel + packCrMensuel;
+  const margeOpexMensuel = (telMensuel - telCrMensuel) + (packMensuel - packCrMensuel);
+
+  // Frais accès
+  const fraisAcces = telSetup + P.PACK_SETUP;
+  const baseFinancement = capexVente + fraisAcces;
+  const leasingMensuel = Math.round(baseFinancement * P.COEFF_LEASING * 100) / 100;
+  const mensuelTotal = leasingMensuel + opexTotal;
+
+  // Marges totales
+  const dureeCalc = eng;
+  const margeTotal = margeOneShot + (margeOpexMensuel * dureeCalc) + canalCommission;
+
+  return {
+    totalAP: totalAPFinal, apInt, apOut, apPremium, nbBaies, nbTechs, dureeMois,
+    nbPonts, capexAPCout, infraOutCout, coutPonts, coutFibre, coutBaies,
+    capexAdipCout, capexAdipVente, adipsys,
+    moCout, dep, capexCout, capexVente, margeOneShot, tauxOneShot,
+    telSetup, telMensuel, telCrMensuel,
+    packMensuel, packCrMensuel,
+    canalMensuel, canalCommission,
+    opexTotal, opexCrTotal, margeOpexMensuel,
+    fraisAcces, baseFinancement, leasingMensuel, mensuelTotal,
+    margeTotal, unitInt, unitOut,
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDU
+// ═══════════════════════════════════════════════════════
+function calc() {
+  // Lire les inputs
+  S.hebergements = parseInt(document.getElementById('hebergements').value) || 100;
+  S.distanceKm = parseInt(document.getElementById('distanceKm').value) || 0;
+  S.nbNuitees = parseInt(document.getElementById('nbNuitees').value) || 0;
+  S.nbPostes = parseInt(document.getElementById('nbPostes').value) || 20;
+  S.nbLiaisonsRadio = parseInt(document.getElementById('nbLiaisonsRadio').value) || 0;
+  S.longueurFibreM = parseInt(document.getElementById('longueurFibreM').value) || 0;
+
+  const d = calcDevis();
+  const typo = TYPOS[S.typoKey];
+  const eng = S.engagementMois;
+
+  // ── Dimensionnement
+  document.getElementById('k-totalAP').textContent = d.totalAP;
+  document.getElementById('k-apDetail').textContent = `${d.apInt} indoor · ${d.apOut} outdoor`;
+  document.getElementById('k-nbBaies').textContent = d.nbBaies;
+  document.getElementById('k-baiesSub').textContent = `${P.BAIE_JOURS}j / baie`;
+  document.getElementById('k-equipe').textContent = `${d.nbTechs} techs`;
+  document.getElementById('k-dureeMois').textContent = `${d.dureeMois} mois`;
+  document.getElementById('k-dep').textContent = eur(d.dep);
+  document.getElementById('k-depSub').textContent = `${S.distanceKm}km · ${S.nbNuitees} nuit(s)`;
+
+  const pontsEl = document.getElementById('k-ponts');
+  const fibreEl = document.getElementById('k-fibre');
+  if (d.nbPonts > 0) { pontsEl.style.display='block'; pontsEl.textContent=`• ${d.nbPonts} pont(s) radio CPE710 Omada`; } else pontsEl.style.display='none';
+  if (d.longueurFibreM > 0) { fibreEl.style.display='block'; fibreEl.textContent=`• ${S.longueurFibreM} ml fibre interne`; } else fibreEl.style.display='none';
+
+  // ── CAPEX
+  let capexRows = '';
+  capexRows += tr('AP indoor', eur(d.apInt * d.unitInt), d.apInt * d.unitInt);
+  if (d.apOut > 0) capexRows += tr('AP outdoor + infra (mât, plot, coffret)', eur(d.apOut * d.unitOut + d.infraOutCout));
+  if (d.nbPonts > 0) capexRows += tr(`${d.nbPonts} pont(s) radio CPE710`, eur(d.coutPonts));
+  if (S.longueurFibreM > 0) capexRows += tr(`Fibre interne ${S.longueurFibreM} ml`, eur(d.coutFibre));
+  capexRows += tr(`Remise en état ${d.nbBaies} baie(s)`, eur(d.coutBaies));
+  if (S.portailCaptif && d.adipsys) capexRows += tr(`Portail Adipsys Expert ${d.adipsys.cnx} cnx — ${eng} mois`, eur(d.capexAdipVente), d.capexAdipCout);
+  capexRows += tr('MO équipe chantier', eur(d.moCout), d.moCout);
+  capexRows += tr('Déplacements', eur(d.dep), d.dep);
+  capexRows += tr('CAPEX vente total HT', eur(d.capexVente), d.capexCout, true, d.tauxOneShot);
+  document.getElementById('tbl-capex').innerHTML = capexRows;
+
+  // ── OPEX
+  let opexRows = '';
+  if (S.telephonie) opexRows += tr(`Téléphonie ${S.nbPostes} postes`, eur(d.telMensuel), d.telCrMensuel);
+  opexRows += tr('Pack Services Sud Wifi', eur(P.PACK_MENSUEL), P.PACK_CR_MENSUEL);
+  if (S.tv) opexRows += tr(`Canal+ ${S.hebergements} ch.`, eur(d.canalMensuel), 0);
+  opexRows += tr('Total OPEX mensuel HT', eur(d.opexTotal), d.opexCrTotal, true);
+  document.getElementById('tbl-opex').innerHTML = opexRows;
+
+  // ── Leasing
+  let lRows = '';
+  lRows += tr(`Loyer financement (${eur(d.baseFinancement)} × ${(P.COEFF_LEASING*100).toFixed(3)}%)`, eur(d.leasingMensuel));
+  lRows += tr('+ OPEX total', eur(d.opexTotal));
+  lRows += tr('MENSUEL TOTAL HT', eur(d.mensuelTotal), undefined, true);
+  document.getElementById('tbl-leasing').innerHTML = lRows;
+
+  // ── Marge
+  document.getElementById('m-oneshot').textContent = eur(d.margeOneShot);
+  document.getElementById('m-oneshot-pct').textContent = pct(d.tauxOneShot);
+  document.getElementById('m-rec').textContent = eur(d.margeOpexMensuel) + '/mois';
+  document.getElementById('m-canal').textContent = eur(d.canalCommission);
+  document.getElementById('m-total60').textContent = eur(d.margeTotal);
+  document.getElementById('m-total60-sub').textContent = `One shot ${eur(d.margeOneShot)} + Récurrents ${eur(d.margeOpexMensuel * eng)} + Canal+ ${eur(d.canalCommission)}`;
+  document.getElementById('m-total60-detail').textContent = `Sur ${eng} mois d'engagement`;
+
+  // ── Détail coûts one shot
+  let crRows = '';
+  crRows += tr('AP indoor (achat + switch + câblage + MO + log)', eur(d.apInt * d.unitInt));
+  if (d.apOut > 0) crRows += tr('AP outdoor + infra outdoor', eur(d.apOut * d.unitOut + d.infraOutCout));
+  if (d.nbPonts > 0) crRows += tr(`${d.nbPonts} pont(s) radio`, eur(d.coutPonts));
+  if (S.longueurFibreM > 0) crRows += tr(`Fibre ${S.longueurFibreM} ml`, eur(d.coutFibre));
+  crRows += tr(`Baies (${d.nbBaies} × ${P.BAIE_JOURS}j × ${P.BAIE_MO_JOUR}€)`, eur(d.coutBaies));
+  if (S.portailCaptif && d.adipsys) crRows += tr(`Adipsys achat (START × 0,80)`, eur(d.capexAdipCout));
+  crRows += tr('MO équipe', eur(d.moCout));
+  crRows += tr('Déplacements', eur(d.dep));
+  crRows += tr('Total coût revient one shot', eur(d.capexCout), undefined, true);
+  crRows += trGreen('Marge one shot', `${eur(d.margeOneShot)} (${pct(d.tauxOneShot)})`, true);
+  document.getElementById('tbl-cr-oneshot').innerHTML = crRows;
+
+  // ── Marge récurrente
+  let recRows = '';
+  if (S.telephonie) {
+    const mTel = d.telMensuel - d.telCrMensuel;
+    const tTel = d.telMensuel > 0 ? mTel / d.telMensuel * 100 : 0;
+    recRows += tr('Téléphonie', eur(mTel), d.telCrMensuel, false, tTel);
+  }
+  const mPack = P.PACK_MENSUEL - P.PACK_CR_MENSUEL;
+  recRows += tr('Pack Services', eur(mPack), P.PACK_CR_MENSUEL, false, mPack/P.PACK_MENSUEL*100);
+  if (S.tv) recRows += trGreen(`Commission Canal+ (15% × 36m)`, eur(d.canalCommission));
+  recRows += tr('Total marge mensuelle', eur(d.margeOpexMensuel), undefined, true);
+  document.getElementById('tbl-cr-rec').innerHTML = recRows;
+
+  // ── Projection multi-sites
+  let projHTML = '';
+  [1, 5, 10, 18].forEach(n => {
+    projHTML += `<div class="proj-card">
+      <div class="proj-n">${n} site${n>1?'s':''}</div>
+      <div class="proj-v">${eur(d.margeTotal * n)}</div>
+      <div class="proj-s">${eng} mois</div>
+    </div>`;
+  });
+  document.getElementById('proj-grid').innerHTML = projHTML;
+
+  // ── Header et footer
+  document.getElementById('hdr-mensuel').textContent = `${eur(d.mensuelTotal)}/mois`;
+  document.getElementById('hdr-marge').textContent = `${eur(d.margeTotal)} marge`;
+  const client = document.getElementById('nomClient').value || 'Client';
+  document.getElementById('footer-info').textContent = `${client} · ${typo.icon} ${typo.label} · ${S.hebergements} hébergements`;
+  document.getElementById('f-capex').textContent = eur(d.capexVente);
+  document.getElementById('f-mensuel').textContent = eur(d.mensuelTotal);
+  document.getElementById('f-marge').textContent = eur(d.margeTotal);
+  document.getElementById('f-marge-label').textContent = `Marge ${eng}m`;
+}
+
+// ═══════════════════════════════════════════════════════
+// INTERACTIONS UI
+// ═══════════════════════════════════════════════════════
+function showTab(tab) {
+  ['chiffrage','marge','ia'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', ['chiffrage','marge','ia'][i]===tab);
+  });
+}
+
+function setTypo(key) {
+  S.typoKey = key;
+  document.querySelectorAll('.typo-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('typo-'+key).classList.add('active');
+  const typo = TYPOS[key];
+  document.getElementById('typo-descr').textContent = typo.descr;
+
+  // Afficher/masquer options selon typo
+  document.getElementById('row-telephonie').style.display = typo.telephonie ? 'flex' : 'none';
+  if (typo.telephonie) S.telephonie = true;
+
+  const tvRow = document.getElementById('row-tv');
+  tvRow.style.display = (typo.tv || typo.tvOpt) ? 'flex' : 'none';
+  if (typo.tv) { S.tv = true; document.getElementById('lbl-tv').textContent = 'TV Canal+ Room Streaming (recommandé)'; }
+  else { document.getElementById('lbl-tv').textContent = 'TV Canal+ Room Streaming (optionnel)'; }
+
+  document.getElementById('row-premium').style.display = typo.outdoor > 0 ? 'flex' : 'none';
+  document.getElementById('card-outdoor').style.display = typo.outdoor > 0 ? 'block' : 'none';
+
+  updateToggles();
+  calc();
+}
+
+function setEngagement(m) {
+  S.engagementMois = m;
+  [12,36,60].forEach(v => document.getElementById('eng-'+v).classList.toggle('active', v===m));
+  calc();
+}
+
+function toggleOpt(key) {
+  S[key] = !S[key];
+  updateToggles();
+  document.getElementById('row-nbPostes').style.display = (key==='telephonie' && S.telephonie) || S.telephonie ? 'block' : 'none';
+  calc();
+}
+
+function updateToggles() {
+  ['portailCaptif','telephonie','tv','optionIndoorPremium'].forEach(k => {
+    const el = document.getElementById('tog-'+k);
+    if (el) el.classList.toggle('on', S[k]);
+  });
+  document.getElementById('row-nbPostes').style.display = S.telephonie ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+// GÉNÉRATION IA
+// ═══════════════════════════════════════════════════════
+let iaData = {liste:'', commercial:''};
+let currentIaTab = 'liste';
+
+function showIaTab(tab) {
+  currentIaTab = tab;
+  document.getElementById('ia-tab-liste').classList.toggle('active', tab==='liste');
+  document.getElementById('ia-tab-commercial').classList.toggle('active', tab==='commercial');
+  document.getElementById('ia-output').textContent = tab==='liste' ? iaData.liste : iaData.commercial;
+}
+
+async function generateIA() {
+  const d = calcDevis();
+  const typo = TYPOS[S.typoKey];
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Génération en cours…';
+  document.getElementById('ia-placeholder').style.display = 'none';
+
+  const prompt = `Tu es un expert commercial et technique chez Sud Wifi, partenaire certifié Platine TP-Link Omada.
+
+Génère deux documents distincts séparés par "---LISTE---" :
+
+DOCUMENT 1 : Liste de chantier technique (format liste structurée claire)
+DOCUMENT 2 : Récapitulatif commercial (ton professionnel, légèrement commercial, orienté ROI, 250 mots max)
+
+Données du projet :
+- Client : ${document.getElementById('nomClient').value || 'À compléter'}
+- Projet : ${document.getElementById('nomProjet').value || 'À compléter'}
+- Typologie : ${typo.label} (${typo.descr})
+- Hébergements : ${S.hebergements}
+- Distance siège Solliès-Pont : ${S.distanceKm} km (${S.nbNuitees} nuitées)
+- AP total : ${d.totalAP} (${d.apInt} indoor + ${d.apOut} outdoor)
+- Baies réseau : ${d.nbBaies} baies à remettre en état
+- Équipe : ${d.nbTechs} techniciens pendant ${d.dureeMois} mois
+- Liaisons radio : ${d.nbPonts} ponts CPE710 Omada${S.longueurFibreM > 0 ? ` + ${S.longueurFibreM} ml fibre interne` : ''}
+- Portail captif : ${S.portailCaptif ? `Adipsys HM SaaS Expert — ${d.adipsys?.cnx} cnx — ${S.engagementMois} mois` : 'Non'}
+- Téléphonie : ${S.telephonie ? `Oui — ${S.nbPostes} postes hébergés` : 'Non'}
+- TV Canal+ : ${S.tv ? `Oui — ${S.hebergements} chambres` : 'Non'}
+- Engagement : ${S.engagementMois} mois
+
+Chiffres clés :
+- CAPEX vente : ${eur(d.capexVente)} HT
+- Marge one shot : ${eur(d.margeOneShot)} (${pct(d.tauxOneShot)})
+- Mensuel leasing tout compris : ${eur(d.leasingMensuel)} HT
+- Mensuel OPEX : ${eur(d.opexTotal)} HT
+- Mensuel total : ${eur(d.mensuelTotal)} HT
+- Marge récurrente : ${eur(d.margeOpexMensuel)} HT/mois
+- Marge totale ${S.engagementMois} mois : ${eur(d.margeTotal)} HT`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.text || '').join('\n');
+    const parts = text.split('---LISTE---');
+    iaData.liste = parts[0]?.trim() || text;
+    iaData.commercial = parts[1]?.trim() || '(Récapitulatif non généré)';
+
+    document.getElementById('ia-tabs').style.display = 'flex';
+    document.getElementById('ia-output').style.display = 'block';
+    showIaTab('liste');
+  } catch(e) {
+    iaData.liste = 'Erreur de connexion à l\'API.';
+    iaData.commercial = '';
+    document.getElementById('ia-output').style.display = 'block';
+    document.getElementById('ia-output').textContent = iaData.liste;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔄 Regénérer';
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+setTypo('camping');
+setEngagement(60);
+updateToggles();
+calc();
+</script>
+</body>
+</html>
